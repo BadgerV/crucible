@@ -1,0 +1,24 @@
+# Backend
+backend/server
+backend/seed
+backend/tmp/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/**/*.tsbuildinfo
+frontend/**/*.d.ts
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

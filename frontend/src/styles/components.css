@@ -1,0 +1,275 @@
+/* ============================================================
+   Crucible — components.css
+   FROZEN FILE. DO NOT MODIFY.
+   Buttons, badges, cards, score, progress bars, tiles, choices.
+   ============================================================ */
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.fl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--r-btn);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: all 180ms var(--ease);
+  outline: none;
+}
+.fl-btn:focus-visible { box-shadow: 0 0 0 3px var(--ember-ring); }
+
+.fl-btn--primary {
+  background: var(--ember-500);
+  color: #1a0e02;
+  box-shadow: 0 0 0 1px rgba(240,124,26,0.4), 0 8px 22px rgba(240,124,26,0.18);
+}
+.fl-btn--primary:hover {
+  background: var(--ember-600);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: 0 0 0 1px rgba(240,124,26,0.6), 0 10px 28px rgba(240,124,26,0.28);
+}
+
+.fl-btn--secondary { background: var(--float); color: var(--heading); border-color: var(--border); }
+.fl-btn--secondary:hover { border-color: var(--border-2); background: #1c2336; }
+
+.fl-btn--ghost { background: transparent; color: var(--body); }
+.fl-btn--ghost:hover { background: var(--elevated); color: var(--heading); }
+
+.fl-btn--danger { background: rgba(239,68,68,0.12); color: var(--fail); border-color: rgba(239,68,68,0.3); }
+.fl-btn--danger:hover { background: rgba(239,68,68,0.2); border-color: var(--fail); }
+
+.fl-btn--steel {
+  background: var(--steel-500);
+  color: #04101f;
+  box-shadow: 0 0 0 1px rgba(59,142,239,0.4), 0 8px 22px rgba(59,142,239,0.18);
+}
+.fl-btn--steel:hover { background: var(--steel-600); color: #fff; transform: translateY(-1px); }
+
+.fl-btn--sm    { height: 32px; padding: 0 12px; font-size: 13px; }
+.fl-btn--lg    { height: 50px; padding: 0 26px; font-size: 15px; }
+.fl-btn--block { width: 100%; }
+
+.fl-btn[disabled],
+.fl-btn.is-disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.fl-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(26,14,2,0.3);
+  border-top-color: #1a0e02;
+  border-radius: 999px;
+  animation: fl-sp 750ms linear infinite;
+}
+@keyframes fl-sp { to { transform: rotate(360deg); } }
+
+/* ── Badges ──────────────────────────────────────────────── */
+.fl-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.fl-badge--pass    { color: var(--pass);      background: rgba(34,197,94,0.13); }
+.fl-badge--warning { color: var(--warning);   background: rgba(245,158,11,0.13); }
+.fl-badge--fail    { color: var(--fail);      background: rgba(239,68,68,0.13); }
+.fl-badge--info    { color: var(--info);      background: rgba(56,189,248,0.13); }
+.fl-badge--steel   { color: var(--steel-400); background: rgba(59,142,239,0.14); }
+.fl-badge--ember   { color: var(--ember-400); background: var(--ember-glow); }
+.fl-badge--default { color: var(--body);      background: var(--float); }
+.fl-badge--muted   { color: var(--muted);     background: rgba(100,116,139,0.12); }
+
+/* Mastery levels */
+.fl-badge--novice       { color: #94A3B8;          background: rgba(148,163,184,0.13); }
+.fl-badge--practitioner { color: var(--steel-400);  background: rgba(59,142,239,0.14); }
+.fl-badge--proficient   { color: var(--ember-400);  background: var(--ember-glow); }
+.fl-badge--expert       { color: var(--pass);        background: rgba(34,197,94,0.14); }
+
+/* Coming soon */
+.fl-badge--soon { color: var(--steel-400); background: rgba(59,142,239,0.14); }
+.fl-badge--soon::before {
+  content: "";
+  width: 5px; height: 5px;
+  border-radius: 999px;
+  background: var(--steel-400);
+}
+
+/* dot variant */
+.fl-badge.has-dot::before {
+  content: "";
+  width: 5px; height: 5px;
+  border-radius: 999px;
+  background: currentColor;
+}
+
+/* ── Cards & Panels ──────────────────────────────────────── */
+.fl-card        { background: var(--elevated); border: 1px solid var(--border); border-radius: var(--r-card); }
+.fl-card--hover { transition: all 200ms var(--ease); }
+.fl-card--hover:hover { border-color: var(--border-2); transform: translateY(-2px); }
+.fl-panel       { background: var(--float); border: 1px solid var(--border); border-radius: var(--r-card); }
+.fl-card--accent {
+  border-color: rgba(240,124,26,0.28);
+  background: linear-gradient(180deg, var(--ember-glow), var(--elevated) 60%);
+}
+
+/* Stat card */
+.fl-stat {
+  padding: var(--s-5);
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.fl-stat .cap {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+.fl-stat .val {
+  font-family: var(--font-ui);
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--heading);
+}
+.fl-stat .sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Score ───────────────────────────────────────────────── */
+.fl-score {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+}
+.fl-score--pass  { color: var(--pass);      text-shadow: 0 0 38px rgba(34,197,94,0.35); }
+.fl-score--mid   { color: var(--warning);   text-shadow: 0 0 38px rgba(245,158,11,0.35); }
+.fl-score--low   { color: var(--fail);      text-shadow: 0 0 38px rgba(239,68,68,0.35); }
+.fl-score--ember { color: var(--ember-400); text-shadow: 0 0 40px rgba(240,124,26,0.45); }
+.fl-score .denom { font-size: 0.42em; color: var(--muted); font-weight: 600; margin-left: 2px; }
+
+/* ── Progress bars ───────────────────────────────────────── */
+.fl-progress {
+  height: 8px;
+  background: var(--base);
+  border-radius: 999px;
+  overflow: hidden;
+  width: 100%;
+  border: 1px solid var(--border);
+}
+.fl-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 600ms var(--ease);
+}
+.fl-progress > span.ember  { background: linear-gradient(90deg, var(--ember-600), var(--ember-400)); }
+.fl-progress > span.steel  { background: var(--steel-500); }
+.fl-progress > span.pass   { background: var(--pass); }
+.fl-progress--thin         { height: 5px; }
+
+/* segmented lesson progress */
+.fl-segs { display: flex; gap: 6px; }
+.fl-segs > i {
+  flex: 1; height: 6px; border-radius: 3px;
+  background: var(--base); border: 1px solid var(--border);
+}
+.fl-segs > i.done    { background: var(--ember-500); border-color: var(--ember-500); }
+.fl-segs > i.current {
+  background: var(--ember-glow);
+  border-color: var(--ember-500);
+  box-shadow: 0 0 0 1px var(--ember-500);
+}
+
+/* ── Topic tile ──────────────────────────────────────────── */
+.fl-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  cursor: pointer;
+  transition: all 160ms var(--ease);
+  position: relative;
+  text-align: left;
+}
+.fl-tile:hover       { border-color: var(--border-2); }
+.fl-tile.selected    { border-color: var(--ember-500); background: linear-gradient(180deg, var(--ember-glow), var(--elevated) 70%); }
+.fl-tile .tile-ic    { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--float); color: var(--steel-400); }
+.fl-tile.selected .tile-ic { color: var(--ember-400); }
+.fl-tile .tile-name  { font-family: var(--font-ui); font-weight: 600; font-size: 15px; color: var(--heading); }
+.fl-tile .tile-meta  { font-family: var(--font-read); font-size: 12px; color: var(--muted); }
+
+/* ── Choice button (radio-style) ─────────────────────────── */
+.fl-choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+  font-family: var(--font-ui);
+}
+.fl-choice:hover   { border-color: var(--border-2); }
+.fl-choice.selected { border-color: var(--ember-500); background: var(--ember-glow); }
+.fl-choice .ch-radio {
+  width: 18px; height: 18px;
+  border-radius: 999px;
+  border: 2px solid var(--border-2);
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.fl-choice.selected .ch-radio { border-color: var(--ember-500); }
+.fl-choice.selected .ch-radio::after {
+  content: "";
+  width: 9px; height: 9px;
+  border-radius: 999px;
+  background: var(--ember-500);
+}
+
+/* ── Dividers ────────────────────────────────────────────── */
+.fl-divider { height: 1px; background: var(--border); border: 0; margin: 0; }
+.fl-vrule   { width: 1px; align-self: stretch; background: var(--border); }

@@ -1,0 +1,88 @@
+/* ============================================================
+   Crucible — tokens.css
+   FROZEN FILE. DO NOT MODIFY.
+   Design tokens: custom properties, resets, base styles.
+   ============================================================ */
+
+:root {
+  /* --- Background layers (darkest → lightest) --- */
+  --canvas:   #07090D;
+  --base:     #0C0F16;
+  --elevated: #111520;
+  --float:    #171C2C;
+  --border:   #1E2438;
+  --border-2: #2A3350;
+
+  /* --- Primary accent: Forge Ember --- */
+  --ember-400: #FF9F43;
+  --ember-500: #F07C1A;
+  --ember-600: #C45D00;
+  --ember-glow: rgba(240, 124, 26, 0.12);
+  --ember-ring: rgba(240, 124, 26, 0.32);
+
+  /* --- Secondary accent: Steel Blue --- */
+  --steel-400: #60AFFE;
+  --steel-500: #3B8EEF;
+  --steel-600: #2570CC;
+  --steel-glow: rgba(59, 142, 239, 0.12);
+
+  /* --- Status --- */
+  --pass:    #22C55E;
+  --warning: #F59E0B;
+  --fail:    #EF4444;
+  --info:    #38BDF8;
+
+  /* --- Text --- */
+  --muted:   #64748B;
+  --body:    #CBD5E1;
+  --heading: #F1F5F9;
+
+  /* --- Fonts --- */
+  --font-ui:   "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-read: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* --- Spacing (8px base) --- */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+  --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-12: 48px;
+
+  /* --- Radius --- */
+  --r-card:  8px;
+  --r-btn:   6px;
+  --r-input: 6px;
+  --r-pill:  999px;
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--body);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--ember-ring);
+  color: #fff;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-2);
+  background-clip: padding-box;
+}

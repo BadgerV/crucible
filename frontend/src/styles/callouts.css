@@ -1,0 +1,154 @@
+/* ============================================================
+   Crucible — callouts.css
+   FROZEN FILE. DO NOT MODIFY.
+   Callout blocks, diagrams, locked/coming-soon, empty states.
+   ============================================================ */
+
+/* ── Callout blocks ──────────────────────────────────────── */
+.fl-callout {
+  border-radius: var(--r-card);
+  padding: 16px 18px 16px 20px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  position: relative;
+}
+.fl-callout .co-label {
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.fl-callout .co-body {
+  font-family: var(--font-read);
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--body);
+}
+
+.fl-callout--practice {
+  border-left: 3px solid var(--ember-500);
+  background: linear-gradient(90deg, var(--ember-glow), var(--elevated) 50%);
+}
+.fl-callout--practice .co-label { color: var(--ember-400); }
+
+.fl-callout--warning { border-left: 3px solid var(--warning); }
+.fl-callout--warning .co-label { color: var(--warning); }
+
+.fl-callout--info { border-left: 3px solid var(--steel-500); }
+.fl-callout--info .co-label { color: var(--steel-400); }
+
+/* ── Diagram placeholder ─────────────────────────────────── */
+.fl-diagram {
+  border: 1px dashed var(--border-2);
+  border-radius: var(--r-card);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent, transparent 9px,
+    rgba(255,255,255,0.012) 9px,
+    rgba(255,255,255,0.012) 18px
+  );
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.fl-diagram .dg-tag {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--steel-400);
+  margin-bottom: 8px;
+}
+
+/* ── Coming Soon / Locked wrapper ────────────────────────── */
+.fl-locked { position: relative; }
+.fl-locked > .lock-inner { opacity: 0.4; pointer-events: none; filter: saturate(0.6); }
+
+.fl-lock-icon {
+  position: absolute;
+  top: 12px; right: 12px;
+  width: 26px; height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--float);
+  border: 1px solid var(--border);
+  color: var(--steel-400);
+  z-index: 2;
+}
+
+.fl-soon-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.fl-soon-tip {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--float);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-family: var(--font-read);
+  font-size: 12px;
+  color: var(--body);
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 160ms var(--ease);
+  z-index: 3;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  pointer-events: none;
+}
+.fl-locked:hover .fl-soon-tip { opacity: 1; }
+
+/* ── Empty state ─────────────────────────────────────────── */
+.fl-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 32px;
+  border: 1px dashed var(--border);
+  border-radius: var(--r-card);
+  background: var(--elevated);
+}
+.fl-empty .em-icon {
+  width: 48px; height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--float);
+  color: var(--muted);
+  margin-bottom: 16px;
+}
+.fl-empty .em-title {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--heading);
+  margin-bottom: 6px;
+}
+.fl-empty .em-body {
+  font-family: var(--font-read);
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 360px;
+}

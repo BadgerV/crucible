@@ -1,0 +1,22 @@
+/* ============================================================
+   Crucible — light.css
+   Light mode token overrides.
+   Applied when <html data-theme="light">.
+   Overrides only the variables defined in frozen tokens.css.
+   ============================================================ */
+
+[data-theme="light"] {
+  --canvas:   #F8FAFC;
+  --base:     #FFFFFF;
+  --elevated: #F1F5F9;
+  --float:    #E2E8F0;
+  --border:   #CBD5E1;
+  --border-2: #94A3B8;
+  --muted:    #64748B;
+  --body:     #334155;
+  --heading:  #0F172A;
+
+  /* Ember accent stays the same in light mode */
+  /* Steel accent stays the same in light mode */
+  /* Status colors stay the same in light mode */
+}

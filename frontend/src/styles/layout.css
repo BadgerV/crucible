@@ -1,0 +1,162 @@
+/* ============================================================
+   Crucible — layout.css
+   FROZEN FILE. DO NOT MODIFY.
+   App shell, sidebar, navigation, logo, content areas.
+   ============================================================ */
+
+/* ── App shell ───────────────────────────────────────────── */
+.fl-app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--canvas);
+}
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+.fl-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: var(--base);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.fl-side-top {
+  padding: 22px 20px 16px;
+}
+
+.fl-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.fl-nav-section {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  padding: 16px 12px 6px;
+}
+
+.fl-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: var(--r-btn);
+  color: var(--body);
+  cursor: pointer;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+  border: 1px solid transparent;
+  text-decoration: none;
+  position: relative;
+}
+.fl-nav-item svg       { flex-shrink: 0; }
+.fl-nav-item:hover     { background: var(--elevated); color: var(--heading); }
+.fl-nav-item.active    { background: var(--ember-glow); color: var(--ember-400); border-color: rgba(240,124,26,0.25); }
+.fl-nav-item.active svg{ color: var(--ember-400); }
+.fl-nav-item.is-soon   { color: var(--muted); }
+.fl-nav-item .ni-soon  { margin-left: auto; }
+
+.fl-side-bottom {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.fl-provider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--r-btn);
+}
+.fl-provider .pv-dot       { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; }
+.fl-provider .pv-dot.on    { background: var(--pass); box-shadow: 0 0 8px rgba(34,197,94,0.6); }
+.fl-provider .pv-dot.off   { background: var(--fail); box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+
+/* ── Main content area ───────────────────────────────────── */
+.fl-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fl-content {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 36px 40px 80px;
+}
+
+.fl-content--wide { max-width: 1240px; }
+
+/* ── Logo ────────────────────────────────────────────────── */
+.fl-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+.fl-logo-mark  { width: 32px; height: 32px; flex-shrink: 0; }
+.fl-logo-word  {
+  font-family: var(--font-ui);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--heading);
+}
+.fl-logo-word b { color: var(--ember-500); font-weight: 700; }
+
+/* ── Topbar / page header row ────────────────────────────── */
+.fl-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.fl-streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ember-400);
+  background: var(--ember-glow);
+  border: 1px solid rgba(240,124,26,0.25);
+  border-radius: var(--r-pill);
+  padding: 6px 13px;
+}
+
+/* ── Mobile notice ───────────────────────────────────────── */
+.fl-mobile-notice { display: none; }
+
+@media (max-width: 767px) {
+  .fl-app { display: none; }
+  .fl-mobile-notice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    text-align: center;
+    padding: 32px;
+    gap: 18px;
+  }
+}
