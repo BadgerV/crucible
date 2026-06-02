@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Badge } from '@/components/ui'
+import { Button, Badge, PageHead, Locked, EmptyState, ScoreNumber } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import {
   useLabEnvironmentsQuery, useStartSessionMutation,
@@ -18,45 +18,6 @@ const TOPIC_LABEL: Record<string, string> = {
 
 const DIFFICULTY_VARIANT: Record<string, string> = {
   junior: 'default', mid: 'steel', senior: 'warning', staff: 'fail',
-}
-
-/* ── Inline fallback components for missing UI exports ── */
-
-function PageHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub: string }) {
-  return (
-    <div style={{ marginBottom: 24 }}>
-      <div className="t-label" style={{ marginBottom: 8 }}>{eyebrow}</div>
-      <h2 className="t-h1" style={{ marginBottom: 12 }}>{title}</h2>
-      <p className="t-body" style={{ color: 'var(--body)', maxWidth: 640, lineHeight: 1.6 }}>{sub}</p>
-    </div>
-  )
-}
-
-function Locked({ tip, children }: { tip: string; children: React.ReactNode }) {
-  return (
-    <div style={{ position: 'relative', opacity: 0.55, pointerEvents: 'none' }}>
-      {children}
-      <div style={{
-        position: 'absolute', inset: 0, display: 'flex', alignItems: 'center',
-        justifyContent: 'center', background: 'rgba(0,0,0,0.1)', borderRadius: 'var(--r-card)',
-      }}>
-        <span className="t-small" style={{ color: 'var(--muted)', fontSize: 12 }}>{tip}</span>
-      </div>
-    </div>
-  )
-}
-
-function ScoreNumber({ value, max, size = 48 }: { value: number; max: number; size?: number }) {
-  const pct = max > 0 ? Math.round((value / max) * 100) : 0
-  const color = pct >= 75 ? 'var(--pass)' : pct >= 45 ? 'var(--warning)' : 'var(--fail)'
-  return (
-    <div style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-      <span style={{ fontSize: size, fontWeight: 700, fontFamily: 'var(--font-mono)', color, lineHeight: 1 }}>
-        {pct}<span style={{ fontSize: size * 0.4, opacity: 0.5 }}>%</span>
-      </span>
-      <span className="t-small" style={{ color: 'var(--muted)' }}>{value}/{max}</span>
-    </div>
-  )
 }
 
 /* ── Environment Browser ── */
