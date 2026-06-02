@@ -1,43 +1,91 @@
 import React from 'react'
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
-  size?: 'sm' | 'md' | 'lg'
+import { Icon } from './Icon'
+
+type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'steel'
+type ButtonSize = 'sm' | 'lg'
+
+interface ButtonProps {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  block?: boolean
   loading?: boolean
+  disabled?: boolean
+  icon?: string
+  iconRight?: string
+  children?: React.ReactNode
+  onClick?: () => void
+  style?: React.CSSProperties
+  type?: 'button' | 'submit' | 'reset'
+  className?: string
 }
 
 export function Button({
   variant = 'secondary',
-  size = 'md',
+  size,
+  block,
   loading,
   disabled,
+  icon,
+  iconRight,
   children,
+  onClick,
+  style,
+  type,
   className = '',
-  ...props
 }: ButtonProps) {
-  const cls = [
-    'cr-btn',
-    `cr-btn--${variant}`,
-    `cr-btn--${size}`,
-    className,
-  ].filter(Boolean).join(' ')
+  const cls = ['fl-btn', `fl-btn--${variant}`]
+  if (size) cls.push(`fl-btn--${size}`)
+  if (block) cls.push('fl-btn--block')
+  if (disabled || loading) cls.push('is-disabled')
+  if (className) cls.push(className)
+
   return (
-    <button className={cls} disabled={disabled || loading} {...props}>
-      {loading && <span className="cr-spinner" />}
+    <button
+      type={type || 'button'}
+      className={cls.join(' ')}
+      onClick={disabled || loading ? undefined : onClick}
+      disabled={disabled || loading}
+      style={style}
+    >
+      {loading && <span className="fl-spinner" />}
+      {!loading && icon && <Icon name={icon} size={size === 'sm' ? 15 : 17} />}
       {children}
+      {iconRight && <Icon name={iconRight} size={size === 'sm' ? 15 : 17} />}
     </button>
   )
 }
 
+export type BadgeVariant =
+  | 'default'
+  | 'pass'
+  | 'warning'
+  | 'fail'
+  | 'info'
+  | 'steel'
+  | 'ember'
+  | 'muted'
+  | 'soon'
+  | 'novice'
+  | 'practitioner'
+  | 'proficient'
+  | 'expert'
+
 interface BadgeProps {
-  variant?: 'default' | 'success' | 'warning' | 'danger' | 'info'
+  variant?: BadgeVariant
+  dot?: boolean
   children?: React.ReactNode
-  className?: string
+  style?: React.CSSProperties
 }
 
-export function Badge({ variant = 'default', children, className = '' }: BadgeProps) {
-  const cls = [`cr-badge`, `cr-badge--${variant}`, className].filter(Boolean).join(' ')
-  return <span className={cls}>{children}</span>
+export function Badge({ variant = 'default', dot, children, style }: BadgeProps) {
+  const cls = ['fl-badge', `fl-badge--${variant}`]
+  if (dot) cls.push('has-dot')
+  return (
+    <span className={cls.join(' ')} style={style}>
+      {children}
+    </span>
+  )
 }
 
 interface ProgressProps {
@@ -190,7 +238,7 @@ interface EmptyStateProps {
   action?: React.ReactNode
 }
 
-export function EmptyState({ icon = 'flask', title, children, action }: EmptyStateProps) {
+export function EmptyState({ icon: _icon = 'flask', title, children, action }: EmptyStateProps) {
   return (
     <div className="fl-empty">
       <div className="em-icon">

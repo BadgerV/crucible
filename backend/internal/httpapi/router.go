@@ -7,6 +7,7 @@ import (
 	dashhandler "github.com/crucible/crucible/internal/httpapi/dashboard"
 	labhandler "github.com/crucible/crucible/internal/httpapi/lab"
 	"github.com/crucible/crucible/internal/httpapi/middleware"
+	reviewhandler "github.com/crucible/crucible/internal/httpapi/review"
 	settingshandler "github.com/crucible/crucible/internal/httpapi/settings"
 
 	appauth "github.com/crucible/crucible/internal/app/auth"
@@ -15,7 +16,7 @@ import (
 )
 
 // NewRouter creates and returns the HTTP handler with all routes registered.
-func NewRouter(authHandler *authhandler.Handler, authSvc *appauth.Service, mapsH *mapshandler.Handler, tracksH *trackshandler.Handler, dashH *dashhandler.Handler, settingsH *settingshandler.Handler, labH *labhandler.Handler, corsOrigin string) http.Handler {
+func NewRouter(authHandler *authhandler.Handler, authSvc *appauth.Service, mapsH *mapshandler.Handler, tracksH *trackshandler.Handler, dashH *dashhandler.Handler, settingsH *settingshandler.Handler, labH *labhandler.Handler, reviewH *reviewhandler.Handler, corsOrigin string) http.Handler {
 	mux := http.NewServeMux()
 
 	// Internal health check
@@ -50,6 +51,7 @@ func NewRouter(authHandler *authhandler.Handler, authSvc *appauth.Service, mapsH
 	// Settings routes
 	mux.Handle("GET /api/v1/settings/provider-keys", requireAuth(http.HandlerFunc(settingsH.ListProviderKeys)))
 	mux.Handle("POST /api/v1/settings/provider-keys", requireAuth(http.HandlerFunc(settingsH.SaveProviderKey)))
+	mux.Handle("POST /api/v1/settings/provider-keys/test", requireAuth(http.HandlerFunc(settingsH.TestProviderKey)))
 
 	// Lab routes
 	mux.Handle("GET /api/v1/labs", requireAuth(http.HandlerFunc(labH.ListEnvironments)))
@@ -59,6 +61,11 @@ func NewRouter(authHandler *authhandler.Handler, authSvc *appauth.Service, mapsH
 	mux.Handle("POST /api/v1/lab-sessions/{id}/hints", requireAuth(http.HandlerFunc(labH.RevealHint)))
 	mux.Handle("POST /api/v1/lab-sessions/{id}/written", requireAuth(http.HandlerFunc(labH.SubmitWritten)))
 	mux.Handle("POST /api/v1/lab-sessions/{id}/end", requireAuth(http.HandlerFunc(labH.EndSession)))
+
+	// Review queue routes
+	mux.Handle("GET /api/v1/reviews/due", requireAuth(http.HandlerFunc(reviewH.ListDue)))
+	mux.Handle("POST /api/v1/reviews/{id}/resolve", requireAuth(http.HandlerFunc(reviewH.Resolve)))
+	mux.Handle("POST /api/v1/reviews/{id}/snooze", requireAuth(http.HandlerFunc(reviewH.Snooze)))
 
 	// Global middleware: RequestID → Recover → Logging → CORS
 	var h http.Handler = mux

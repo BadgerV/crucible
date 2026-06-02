@@ -9,10 +9,17 @@ import { getCurrentRoute } from '@/core/routing/navigation'
 import { AuthScreen } from '@/features/auth/screens/AuthScreen'
 import { AppShell } from '@/app/layouts/AppShell'
 import { DashboardScreen } from '@/features/dashboard/screens/DashboardScreen'
+import { KnowledgeMapScreen } from '@/features/knowledgeMap/screens/KnowledgeMapScreen'
+import { SkillDetailScreen } from '@/features/knowledgeMap/screens/SkillDetailScreen'
+import { LabScreen } from '@/features/lab/screens/LabScreen'
+import { ReviewQueueScreen } from '@/features/reviewQueue/screens/ReviewQueueScreen'
+import { SettingsScreen } from '@/features/settings/screens/SettingsScreen'
 import { TracksScreen } from '@/features/tracks/screens/TracksScreen'
 import { WorkshopScreen } from '@/features/workshop/screens/WorkshopScreen'
-import { LabScreen } from '@/features/lab/screens/LabScreen'
-import { SettingsScreen } from '@/features/settings/screens/SettingsScreen'
+import { OnboardingScreen } from '@/features/auth/screens/OnboardingScreen'
+import { DomainBuilderScreen } from '@/features/domainBuilder/screens/DomainBuilderScreen'
+import { ExamHubScreen } from '@/features/exam/screens/ExamHubScreen'
+import { TrackCompleteScreen } from '@/features/tracks/screens/TrackCompleteScreen'
 
 function PlaceholderScreen({ name }: { name: string }) {
   return (
@@ -31,32 +38,39 @@ function AppRouter() {
     return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  switch (currentRoute) {
-    case PATHS.HOME:
-      return <DashboardScreen />
-    case PATHS.TRACKS:
-      return <TracksScreen />
-    case PATHS.WORKSHOP:
-      return <WorkshopScreen />
-    case PATHS.KNOWLEDGE_MAP:
-      return <PlaceholderScreen name="Knowledge Map" />
-    case PATHS.EXAM:
-      return <PlaceholderScreen name="Exam Room" />
-    case PATHS.LAB:
-      return <LabScreen />
-    case PATHS.REVIEW_QUEUE:
-      return <PlaceholderScreen name="Review Queue" />
-    case PATHS.DOMAIN_BUILDER:
-      return <PlaceholderScreen name="Domain Builder" />
-    case PATHS.SETTINGS:
-      return <SettingsScreen />
-    default:
-      return <PlaceholderScreen name="Not Found" />
+  const renderScreen = () => {
+    // Handle skill detail route: /knowledge/skills/:id
+    if (currentRoute.startsWith('/knowledge/skills/')) {
+      const skillId = currentRoute.replace('/knowledge/skills/', '')
+      return <SkillDetailScreen skillId={skillId} />
+    }
+
+    // Handle track complete route: /tracks/:id/complete
+    if (currentRoute.startsWith('/tracks/') && currentRoute.endsWith('/complete')) {
+      return <TrackCompleteScreen />
+    }
+
+    switch (currentRoute) {
+      case PATHS.HOME:           return <DashboardScreen />
+      case PATHS.TRACKS:         return <TracksScreen />
+      case PATHS.WORKSHOP:       return <WorkshopScreen />
+      case PATHS.SETTINGS:       return <SettingsScreen />
+      case PATHS.KNOWLEDGE_MAP:  return <KnowledgeMapScreen />
+      case PATHS.REVIEW_QUEUE:   return <ReviewQueueScreen />
+      case PATHS.EXAM:           return <ExamHubScreen />
+      case PATHS.LAB:            return <LabScreen />
+      case PATHS.DOMAIN_BUILDER: return <DomainBuilderScreen />
+      default:
+        if (currentRoute.startsWith('/tracks/')) return <TracksScreen />
+        return <PlaceholderScreen name="Not Found" />
+    }
   }
+
+  return <>{renderScreen()}</>
 }
 
 function Router() {
-  const { status } = useAuthStore()
+  const { status, user } = useAuthStore()
   const [currentRoute, setCurrentRoute] = useState(getCurrentRoute())
 
   useEffect(() => {
@@ -67,11 +81,14 @@ function Router() {
 
   if (status === 'loading') return <div className="fl-loading" />
   if (status === 'unauthenticated') return <AuthScreen />
-  if (status === 'onboarding') return <PlaceholderScreen name="Onboarding" />
 
-  if (currentRoute === PATHS.AUTH || currentRoute === PATHS.ONBOARDING) {
-    return currentRoute === PATHS.AUTH ? <AuthScreen /> : <PlaceholderScreen name="Onboarding" />
+  // Show onboarding when user is authenticated but hasn't completed onboarding
+  if (user && !user.onboardingComplete) {
+    return <OnboardingScreen />
   }
+
+  if (currentRoute === PATHS.AUTH) return <AuthScreen />
+  if (currentRoute === PATHS.ONBOARDING) return <OnboardingScreen />
 
   return (
     <AppShell>

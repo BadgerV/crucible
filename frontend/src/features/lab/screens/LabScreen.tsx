@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { Button, Badge, PageHead, Locked, EmptyState, ScoreNumber } from '@/components/ui'
+import { Button, Badge, PageHead, Locked, ScoreNumber, BadgeVariant } from '@/components/ui'
 import { Icon } from '@/components/ui/Icon'
 import {
   useLabEnvironmentsQuery, useStartSessionMutation,
@@ -16,7 +16,7 @@ const TOPIC_LABEL: Record<string, string> = {
   aws: 'AWS', incident: 'Incident Response', platform: 'Platform',
 }
 
-const DIFFICULTY_VARIANT: Record<string, string> = {
+const DIFFICULTY_VARIANT: Record<string, BadgeVariant> = {
   junior: 'default', mid: 'steel', senior: 'warning', staff: 'fail',
 }
 

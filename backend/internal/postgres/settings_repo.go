@@ -4,6 +4,8 @@ import (
 	"context"
 	"fmt"
 	"time"
+
+	"github.com/crucible/crucible/internal/ai/proxy"
 )
 
 // ProviderKeyRow represents a stored provider API key.
@@ -96,4 +98,33 @@ func (r *SettingsRepo) GetProviderKey(ctx context.Context, userID, provider stri
 		return nil, fmt.Errorf("get provider key: %w", err)
 	}
 	return s, nil
+}
+
+// ── proxy.ProviderKeyReader adapter ────────────────────────────────────────────
+
+// GetProviderKeyMeta returns the encrypted key and model for a provider,
+// conforming to the proxy.ProviderKeyReader interface.
+func (r *SettingsRepo) GetProviderKeyMeta(ctx context.Context, userID, provider string) (encryptedKey, model string, err error) {
+	secret, err := r.GetProviderKey(ctx, userID, provider)
+	if err != nil {
+		return "", "", err
+	}
+	return secret.EncryptedKey, secret.Model, nil
+}
+
+// ListProviderKeyMetas returns provider key metadata for the proxy.
+func (r *SettingsRepo) ListProviderKeyMetas(ctx context.Context, userID string) ([]proxy.ProviderKeyMeta, error) {
+	rows, err := r.ListProviderKeys(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	metas := make([]proxy.ProviderKeyMeta, len(rows))
+	for i, row := range rows {
+		metas[i] = proxy.ProviderKeyMeta{
+			Provider: row.Provider,
+			Model:    row.Model,
+			IsActive: row.IsActive,
+		}
+	}
+	return metas, nil
 }

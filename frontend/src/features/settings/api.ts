@@ -19,4 +19,10 @@ export const settingsApi = {
 
   saveProviderKey: (data: SaveProviderKeyRequest) =>
     api.post<{ status: string }>('/api/v1/settings/provider-keys', data),
+
+  testProviderKey: (provider: string, apiKey: string, model: string) =>
+    api.post<{ ok: boolean; error?: string; latency: number; model?: string }>(
+      '/api/v1/settings/provider-keys/test',
+      { provider, apiKey, model }
+    ),
 }

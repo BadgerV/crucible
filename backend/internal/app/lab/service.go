@@ -12,12 +12,13 @@ import (
 
 // Service handles lab session use cases.
 type Service struct {
-	store  LabStore
-	grader SessionGrader
+	store     LabStore
+	grader    SessionGrader
+	knowledge KnowledgeUpdater // may be nil if not configured
 }
 
-func NewService(store LabStore, grader SessionGrader) *Service {
-	return &Service{store: store, grader: grader}
+func NewService(store LabStore, grader SessionGrader, knowledge KnowledgeUpdater) *Service {
+	return &Service{store: store, grader: grader, knowledge: knowledge}
 }
 
 // ListEnvironments returns all available lab environments.
@@ -116,6 +117,7 @@ func (s *Service) EndSession(ctx context.Context, userID, sessionID string) (*do
 	}
 
 	feedback, score, err := s.grader.Grade(ctx, grader.GradeRequest{
+		UserID:                 userID,
 		EnvironmentDescription: env.Description,
 		Objectives:             env.Objectives,
 		SessionType:            session.SessionType,
@@ -124,10 +126,10 @@ func (s *Service) EndSession(ctx context.Context, userID, sessionID string) (*do
 		HintsUsed:              session.HintsUsed,
 	})
 	if err != nil {
-		// Grading failed — use a minimal fallback score
+		// Grading failed â use a minimal fallback score
 		feedback = &domlab.Feedback{Score: 50, MaxScore: 100,
 			WhatWasGood:    []string{"Attempted the session"},
-			WhatWasMissing: []string{"Grading unavailable — AI provider not configured"},
+			WhatWasMissing: []string{"Grading unavailable â AI provider not configured"},
 		}
 		score = 50
 	}
@@ -140,8 +142,17 @@ func (s *Service) EndSession(ctx context.Context, userID, sessionID string) (*do
 	session.Feedback = feedback
 	session.Score = &score
 
+	// Update skill state if the environment is linked to a skill
+	if s.knowledge != nil && env.SkillID != nil {
+		skillState, getErr := s.knowledge.GetSkillState(ctx, userID, *env.SkillID)
+		if getErr == nil {
+			underPressure := false // lab sessions are not under pressure; exams are
+			skillState.ApplyDemonstration(1, "lab", underPressure)
+			_ = s.knowledge.UpsertSkillState(ctx, skillState)
+		}
+	}
+
 	return session, feedback, nil
-}
 
 // AbandonSession marks a session as abandoned without grading.
 func (s *Service) AbandonSession(ctx context.Context, userID, sessionID string) error {

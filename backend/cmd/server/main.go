@@ -9,12 +9,15 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/crucible/crucible/internal/ai/proxy"
 	"github.com/crucible/crucible/internal/app/auth"
 	appdash "github.com/crucible/crucible/internal/app/dashboard"
 	applab "github.com/crucible/crucible/internal/app/lab"
 	appmaps "github.com/crucible/crucible/internal/app/maps"
+	appreview "github.com/crucible/crucible/internal/app/review"
 	apptracks "github.com/crucible/crucible/internal/app/tracks"
 	"github.com/crucible/crucible/internal/config"
+	"github.com/crucible/crucible/internal/controller/reviewflagger"
 	"github.com/crucible/crucible/internal/controller/sessioncleanup"
 	"github.com/crucible/crucible/internal/grader"
 	"github.com/crucible/crucible/internal/httpapi"
@@ -22,6 +25,7 @@ import (
 	dashhandler "github.com/crucible/crucible/internal/httpapi/dashboard"
 	labhandler "github.com/crucible/crucible/internal/httpapi/lab"
 	mapshandler "github.com/crucible/crucible/internal/httpapi/maps"
+	reviewhandler "github.com/crucible/crucible/internal/httpapi/review"
 	settingshandler "github.com/crucible/crucible/internal/httpapi/settings"
 	trackshandler "github.com/crucible/crucible/internal/httpapi/tracks"
 	"github.com/crucible/crucible/internal/postgres"
@@ -108,21 +112,33 @@ func main() {
 	// Tracks HTTP handler
 	tracksH := trackshandler.NewHandler(trackSvc)
 
+	// Review service + handler + background flagger
+	reviewSvc := appreview.NewService(knowledgeRepo)
+	reviewH := reviewhandler.NewHandler(reviewSvc)
+
+	reviewFlagCtrl := reviewflagger.New(knowledgeRepo)
+	go reviewFlagCtrl.Run(context.Background())
+
 	// Dashboard service + handler
-	dashSvc := appdash.NewService(curriculumRepo, knowledgeRepo, mapRepo, settingsRepo)
+	dashSvc := appdash.NewService(curriculumRepo, knowledgeRepo, mapRepo, settingsRepo, knowledgeRepo)
 	dashH := dashhandler.NewHandler(dashSvc)
 
 	// Settings HTTP handler
 	settingsH := settingshandler.NewHandler(settingsRepo, secretBox)
 
-	// Lab service + handler
+	// AI proxy (uses settings repo for key retrieval + decryption)
+	aiProxy := proxy.NewClient(settingsRepo, secretBox)
+
+	// Grader — uses real AI if provider is configured, mock if not
+	aiGrader := grader.NewAIGrader(aiProxy)
+
+	// Lab service + handler (with knowledge tracking for skill states)
 	labRepo := postgres.NewLabRepo(db)
-	mockGrader := grader.NewMockGrader()
-	labSvc := applab.NewService(labRepo, mockGrader)
+	labSvc := applab.NewService(labRepo, aiGrader, knowledgeRepo)
 	labH := labhandler.NewHandler(labSvc)
 
 	// Router and server
-	router := httpapi.NewRouter(authHandler, authSvc, mapsH, tracksH, dashH, settingsH, labH, cfg.FrontendOrigin)
+	router := httpapi.NewRouter(authHandler, authSvc, mapsH, tracksH, dashH, settingsH, labH, reviewH, cfg.FrontendOrigin)
 	server := httpapi.NewServer(":"+cfg.AppPort, router)
 
 	go func() {

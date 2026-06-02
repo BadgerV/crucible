@@ -4,6 +4,7 @@ import (
 	"context"
 
 	domlab "github.com/crucible/crucible/internal/domain/lab"
+	"github.com/crucible/crucible/internal/domain/knowledge"
 	"github.com/crucible/crucible/internal/grader"
 )
 
@@ -24,4 +25,10 @@ type LabStore interface {
 // SessionGrader grades a completed lab session.
 type SessionGrader interface {
 	Grade(ctx context.Context, req grader.GradeRequest) (*domlab.Feedback, int, error)
+}
+
+// KnowledgeUpdater updates skill states after a session.
+type KnowledgeUpdater interface {
+	GetSkillState(ctx context.Context, userID, skillID string) (*knowledge.SkillState, error)
+	UpsertSkillState(ctx context.Context, s *knowledge.SkillState) error
 }

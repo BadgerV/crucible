@@ -1,9 +1,14 @@
 package settings
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
+	"time"
 
+	"github.com/crucible/crucible/internal/ai/providers/anthropic"
+	"github.com/crucible/crucible/internal/ai/providers/openai"
+	"github.com/crucible/crucible/internal/ai/proxy"
 	"github.com/crucible/crucible/internal/httpapi/middleware"
 	"github.com/crucible/crucible/internal/httpapi/respond"
 	"github.com/crucible/crucible/internal/postgres"
@@ -116,4 +121,81 @@ func defaultModel(provider string) string {
 	default:
 		return ""
 	}
+}
+
+// testProviderKeyRequest is the request body for testing a provider key.
+type testProviderKeyRequest struct {
+	Provider string `json:"provider"`
+	APIKey   string `json:"apiKey"`
+	Model    string `json:"model"`
+}
+
+// TestProviderKey tests whether a provider key works.
+// POST /api/v1/settings/provider-keys/test
+func (h *Handler) TestProviderKey(w http.ResponseWriter, r *http.Request) {
+	su := middleware.AuthenticatedUser(r)
+	if su == nil {
+		respond.Error(w, http.StatusUnauthorized, "unauthenticated", "Not authenticated")
+		return
+	}
+
+	var req testProviderKeyRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		respond.Error(w, http.StatusBadRequest, "invalid_json", "Invalid request body")
+		return
+	}
+
+	// Test the key with a minimal completion
+	testCtx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+	defer cancel()
+
+	// Create a temporary proxy config for testing (key is not yet encrypted/stored)
+	cfg := proxy.ProviderConfig{
+		Provider: req.Provider,
+		APIKey:   req.APIKey,
+		Model:    req.Model,
+	}
+	if cfg.Model == "" {
+		cfg.Model = defaultModel(req.Provider)
+	}
+
+	// Use the appropriate client directly
+	start := time.Now()
+	var testErr error
+
+	testReq := proxy.CompletionRequest{
+		System:    "You are a test. Respond with only the word 'OK'.",
+		Messages:  []proxy.Message{{Role: "user", Content: "ping"}},
+		MaxTokens: 10,
+	}
+
+	var resp *proxy.CompletionResponse
+	switch req.Provider {
+	case "anthropic":
+		anthropicClient := anthropic.New()
+		resp, testErr = anthropicClient.Complete(testCtx, cfg, testReq)
+	case "openai", "deepseek", "groq", "openrouter":
+		openaiClient := openai.New()
+		resp, testErr = openaiClient.Complete(testCtx, cfg, testReq)
+	default:
+		respond.Error(w, http.StatusBadRequest, "unknown_provider", "Unknown provider")
+		return
+	}
+
+	latency := time.Since(start).Milliseconds()
+
+	if testErr != nil {
+		respond.OK(w, map[string]interface{}{
+			"ok":      false,
+			"error":   testErr.Error(),
+			"latency": latency,
+		})
+		return
+	}
+
+	respond.OK(w, map[string]interface{}{
+		"ok":      true,
+		"latency": latency,
+		"model":   resp.Model,
+	})
 }

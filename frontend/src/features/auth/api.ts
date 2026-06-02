@@ -11,4 +11,7 @@ export const authApi = {
     api.post<AuthUser>('/api/v1/auth/login', data),
 
   logout: () => api.post<{ status: string }>('/api/v1/auth/logout'),
+
+  completeOnboarding: () =>
+    api.post<{ status: string }>('/api/v1/auth/onboarding/complete'),
 }

@@ -2,15 +2,17 @@ package knowledge
 
 import "time"
 
-// ReviewItem represents a skill that is due for review.
+// ReviewItem is a skill flagged for spaced repetition review.
 type ReviewItem struct {
-	ID        string    `json:"id"`
-	UserID    string    `json:"userId"`
-	SkillID   string    `json:"skillId"`
-	SkillName string    `json:"skillName"`
-	Level     int       `json:"level"`
-	DueAt     time.Time `json:"dueAt"`
-	Urgency   string    `json:"urgency"`
-	Note      string    `json:"note,omitempty"`
-	CreatedAt time.Time `json:"createdAt"`
+	ID         string
+	UserID     string
+	SkillID    string
+	SkillName  string
+	SkillType  string
+	DomainName string
+	Urgency    string // high | medium | low
+	Note       string
+	DueAt      time.Time
+	Resolved   bool
+	CreatedAt  time.Time
 }

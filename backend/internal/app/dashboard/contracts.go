@@ -30,3 +30,8 @@ type MapReader interface {
 type ProviderReader interface {
 	HasActiveProvider(ctx context.Context, userID string) (bool, error)
 }
+
+// ReviewQueueReader provides review queue data for the dashboard.
+type ReviewQueueReader interface {
+	GetDueReviewItems(ctx context.Context, userID string) ([]knowledge.ReviewItem, error)
+}

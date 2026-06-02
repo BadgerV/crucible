@@ -14,15 +14,17 @@ type Service struct {
 	knowledge  KnowledgeReader
 	mapReader  MapReader
 	provider   ProviderReader
+	reviews    ReviewQueueReader
 }
 
 // NewService creates a new dashboard service.
-func NewService(curriculum CurriculumReader, knowledge KnowledgeReader, mapReader MapReader, provider ProviderReader) *Service {
+func NewService(curriculum CurriculumReader, knowledge KnowledgeReader, mapReader MapReader, provider ProviderReader, reviews ReviewQueueReader) *Service {
 	return &Service{
 		curriculum: curriculum,
 		knowledge:  knowledge,
 		mapReader:  mapReader,
 		provider:   provider,
+		reviews:    reviews,
 	}
 }
 
@@ -66,6 +68,12 @@ func (s *Service) GetSummary(ctx context.Context, userID string) (*dashboard.Sum
 		SkillsBlind:    blind,
 		SkillsTotal:    totalSkills,
 		InterviewReady: interviewReady,
+	}
+
+	// Review queue size
+	reviewItems, err := s.reviews.GetDueReviewItems(ctx, userID)
+	if err == nil {
+		summary.ReviewQueueSize = len(reviewItems)
 	}
 
 	// Enrich with enrollment data only if the user has skill states

@@ -3,7 +3,11 @@ import { navigate, getCurrentRoute } from '@/core/routing/navigation'
 import { PATHS } from '@/core/routing/paths'
 import { LogoMark } from '@/components/ui/Logo'
 import { Icon } from '@/components/ui/Icon'
+import { ToastHost } from '../components/ToastHost'
 import { useState, useEffect } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { keys } from '@/core/api/queryKeys'
+import { settingsApi } from '@/features/settings/api'
 
 const NAV_ITEMS = [
   { path: PATHS.HOME, label: 'Dashboard', icon: 'layout-dashboard' },
@@ -20,6 +24,14 @@ const NAV_ITEMS = [
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuthStore()
   const [activeRoute, setActiveRoute] = useState(getCurrentRoute())
+
+  const { data: providerKeys } = useQuery({
+    queryKey: keys.settings.keys(),
+    queryFn: settingsApi.listProviderKeys,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const hasProvider = (providerKeys ?? []).length > 0
 
   useEffect(() => {
     const handler = () => setActiveRoute(getCurrentRoute())
@@ -57,6 +69,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="fl-side-bottom">
+          {/* Provider status dot */}
+          <div className="row center gap-2" style={{
+            padding: '8px 12px', marginBottom: 8, borderRadius: 6,
+            background: 'var(--float)',
+          }}>
+            <span className={`pv-dot ${hasProvider ? 'on' : 'off'}`} />
+            <span className="t-small" style={{ color: 'var(--muted)', flex: 1 }}>
+              {hasProvider ? 'AI provider connected' : 'No AI provider'}
+            </span>
+          </div>
+
           <div className="fl-user">
             <div className="fl-user-avatar">
               {user?.name?.charAt(0)?.toUpperCase() || '?'}
@@ -76,6 +99,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="fl-main">
         {children}
       </main>
+
+      <ToastHost />
     </div>
   )
 }

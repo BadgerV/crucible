@@ -15,7 +15,7 @@ interface UIState {
   setTheme: (theme: Theme) => void
   toggleSidebar: () => void
   setRoute: (route: string) => void
-  addToast: (toast: Omit<Toast, 'id'>) => void
+  addToast: (message: string, type: 'success' | 'error' | 'info') => void
   removeToast: (id: string) => void
 }
 
@@ -32,9 +32,9 @@ export const useUIStore = create<UIState>((set) => ({
   },
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   setRoute: (route) => set({ currentRoute: route }),
-  addToast: (toast) => {
+  addToast: (message, type) => {
     const id = `toast-${++toastCounter}`
-    set((s) => ({ toasts: [...s.toasts, { ...toast, id }] }))
+    set((s) => ({ toasts: [...s.toasts, { id, message, variant: type }] }))
   },
   removeToast: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }))

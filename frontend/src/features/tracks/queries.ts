@@ -43,10 +43,10 @@ export function useEnrollMutation() {
     mutationFn: (trackId: string) => tracksApi.enrollInTrack(trackId),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.tracks.all() })
-      addToast({ message: 'Enrolled successfully', variant: 'success' })
+      addToast('Enrolled successfully', 'success')
     },
     onError: (err: Error) => {
-      addToast({ message: err.message || 'Enrollment failed', variant: 'error' })
+      addToast(err.message || 'Enrollment failed', 'error')
     },
   })
 }

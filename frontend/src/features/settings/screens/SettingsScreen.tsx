@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { keys } from '@/core/api/queryKeys'
+import { Button, Badge } from '@/components/ui'
 import { settingsApi, type ProviderKey, type SaveProviderKeyRequest } from '../api'
 import { useUIStore } from '@/core/stores/uiStore'
 
@@ -26,19 +27,28 @@ function useSaveProviderKeyMutation() {
     mutationFn: (data: SaveProviderKeyRequest) => settingsApi.saveProviderKey(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: keys.settings.keys() })
-      addToast({ message: 'Provider key saved', variant: 'success' })
+      addToast('Provider key saved', 'success')
     },
     onError: (err: Error) => {
-      addToast({ message: err.message || 'Failed to save key', variant: 'error' })
+      addToast(err.message || 'Failed to save key', 'error')
     },
+  })
+}
+
+function useTestProviderKeyMutation() {
+  return useMutation({
+    mutationFn: ({ provider, apiKey, model }: { provider: string; apiKey: string; model: string }) =>
+      settingsApi.testProviderKey(provider, apiKey, model),
   })
 }
 
 export function SettingsScreen() {
   const { data: keys, isLoading } = useProviderKeysQuery()
   const saveMutation = useSaveProviderKeyMutation()
+  const testMutation = useTestProviderKeyMutation()
   const [editing, setEditing] = useState<string | null>(null)
   const [editForm, setEditForm] = useState({ apiKey: '', model: '' })
+  const [testResult, setTestResult] = useState<{ ok: boolean; latency?: number; error?: string } | null>(null)
 
   const keyMap = new Map<string, ProviderKey>()
   if (keys) {
@@ -54,17 +64,20 @@ export function SettingsScreen() {
       model: existing?.model || PROVIDERS.find((p) => p.id === providerId)?.models[0] || '',
     })
     setEditing(providerId)
+    setTestResult(null)
   }
 
   const handleSave = (providerId: string) => {
     if (!editForm.apiKey || !editForm.model) return
     saveMutation.mutate({ provider: providerId, apiKey: editForm.apiKey, model: editForm.model })
     setEditing(null)
+    setTestResult(null)
   }
 
   const handleCancel = () => {
     setEditing(null)
     setEditForm({ apiKey: '', model: '' })
+    setTestResult(null)
   }
 
   return (
@@ -149,18 +162,44 @@ export function SettingsScreen() {
                       ))}
                     </select>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-                    <button className="fl-btn fl-btn--ghost" onClick={handleCancel}>
+                  <div className="row gap-2" style={{ justifyContent: 'flex-end' }}>
+                    <Button variant="ghost" size="sm" onClick={handleCancel}>
                       Cancel
-                    </button>
-                    <button
-                      className="fl-btn fl-btn--primary"
-                      onClick={() => handleSave(provider.id)}
-                      disabled={!editForm.apiKey || saveMutation.isPending}
+                    </Button>
+                    <Button
+                      variant="ghost" size="sm"
+                      loading={testMutation.isPending}
+                      disabled={!editForm.apiKey.trim()}
+                      onClick={() => {
+                        testMutation.mutate(
+                          { provider: provider.id, apiKey: editForm.apiKey, model: editForm.model },
+                          {
+                            onSuccess: (res) => setTestResult(res),
+                            onError: () => setTestResult({ ok: false, error: 'Connection failed' }),
+                          }
+                        )
+                      }}
                     >
-                      {saveMutation.isPending ? 'Saving…' : 'Save'}
-                    </button>
+                      Test Connection
+                    </Button>
+                    <Button
+                      variant="primary" size="sm"
+                      loading={saveMutation.isPending}
+                      disabled={!editForm.apiKey.trim()}
+                      onClick={() => handleSave(provider.id)}
+                    >
+                      Save Key
+                    </Button>
                   </div>
+                  {testResult && (
+                    <div style={{ marginTop: 10 }}>
+                      <Badge variant={testResult.ok ? 'pass' : 'fail'}>
+                        {testResult.ok
+                          ? `✓ Connected · ${testResult.latency}ms`
+                          : `✗ Failed${testResult.error ? ` — ${testResult.error}` : ''}`}
+                      </Badge>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
